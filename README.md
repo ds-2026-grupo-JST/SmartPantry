@@ -274,3 +274,72 @@ Finalmente abrir en el navegador:
 ```text
 http://localhost:4200
 ```
+
+## TP10 - Interfaz Angular: Mi despensa
+
+### Implementación
+
+Se implementó la pantalla Mi despensa (RF-11) mediante un
+componente standalone de Angular, utilizando los proxies
+generados por ABP y una ruta protegida por authGuard.
+
+La pantalla permite listar, editar, marcar como consumidos
+y eliminar los ítems del usuario autenticado.
+
+Los datos faltantes se muestran mediante mensajes localizados,
+sin asignar valores ficticios (RF-09).
+
+### Decisiones técnicas
+
+- **Ítems consumidos:** se conservan como historial, identificados
+  mediante un estado diferenciado. Solo se eliminan mediante
+  una acción explícita del usuario.
+- **Paginación:** se utiliza ListService de ABP para consultar
+  los resultados paginados y actualizar el listado después
+  de cada operación.
+- **Fechas:** se utiliza UTC como criterio para las comparaciones
+  de vencimiento, evitando diferencias por zona horaria.
+  Las fechas se presentan según el idioma de la aplicación.
+- **Seguridad:** el servidor requiere autenticación y comprueba
+  la propiedad de los ítems mediante ICurrentUser.
+  El acceso a un ítem ajeno devuelve HTTP 404.
+- **Validación:** se validan cantidad no negativa, longitud
+  máxima de 32 caracteres para la unidad y fecha válida.
+  Las validaciones se realizan tanto en el servidor como
+  en el formulario reactivo.
+- **Manejo de errores:** para el listado se utiliza skipHandleError
+  para presentar un estado de error propio con opción de
+  reintentar. Las demás operaciones conservan el manejo
+  predeterminado de ABP y presentan un mensaje de error
+  en la pantalla.
+- **Localización:** todos los textos de la pantalla se gestionan
+  mediante recursos de localización en español e inglés.
+- **Diseño responsive:** se utilizan tarjetas adaptables a
+  distintos tamaños de pantalla.
+
+### Pruebas automatizadas
+
+Backend:
+
+    dotnet test ./SmartPantry.slnx --configuration Release
+
+Frontend, desde la carpeta angular:
+
+    yarn test --watch=false
+
+Resultados locales:
+
+| Proyecto | Pruebas aprobadas | Fallidas |
+|---|---:|---:|
+| Backend | 70 | 0 |
+| Frontend | 11 | 0 |
+
+Se incorporaron 8 pruebas de aplicación y 10 pruebas unitarias
+del componente Angular.
+
+Las pruebas de Angular utilizan mocks del proxy generado,
+por lo que no requieren conexión con el servidor.
+
+Las pruebas de aplicación verifican el aislamiento entre
+usuarios. Adicionalmente, se comprobó el rechazo HTTP 401
+mediante una solicitud a la API sin token.
