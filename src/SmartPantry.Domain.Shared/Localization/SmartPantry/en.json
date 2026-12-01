@@ -1,9 +1,41 @@
 {
   "Culture": "en",
-  "Texts": {
+  "texts": {
     "AppName": "SmartPantry",
     "Menu:Home": "Home",
     "LongWelcomeMessage": "Welcome to the application. This is a startup project based on the ABP framework. For more information visit",
-    "Welcome": "Welcome"
-  }
+    "Welcome": "Welcome",
+    "Pantry:Title": "My pantry",
+    "Pantry:Subtitle": "Manage the products in your pantry.",
+    "Pantry:Quantity": "Quantity",
+    "Pantry:Unit": "Unit",
+    "Pantry:ExpirationDate": "Expiration date",
+    "Pantry:Available": "Available",
+    "Pantry:Consumed": "Consumed",
+    "Pantry:Missing": "Not available",
+    "Pantry:Loading": "Loading pantry...",
+    "Pantry:LoadError": "Could not load the pantry.",
+    "Pantry:Retry": "Retry",
+    "Pantry:Empty": "Your pantry is empty",
+    "Pantry:EmptyDescription": "You do not have any products in your pantry yet.",
+    "Pantry:Edit": "Edit",
+    "Pantry:EditTitle": "Edit product",
+    "Pantry:Consume": "Mark as consumed",
+    "Pantry:Delete": "Delete",
+    "Pantry:Save": "Save",
+    "Pantry:Cancel": "Cancel",
+    "Pantry:DeleteTitle": "Confirm deletion",
+    "Pantry:DeleteMessage": "Are you sure you want to delete this item from your pantry?",
+    "Pantry:InvalidQuantity": "Enter a non-negative quantity within the allowed range.",
+    "Pantry:InvalidUnit": "The unit cannot exceed 32 characters.",
+    "Pantry:InvalidDate": "Enter a valid date.",
+    "Pantry:DateFormat": "YYYY-MM-DD",
+    "Pantry:ActionError": "Could not complete the operation. Please try again.",
+    "Pantry:Expired": "Expired",
+    "Pantry:ExpiringSoon": "Expiring soon",
+    "Pantry:Previous": "Previous",
+    "Pantry:Next": "Next",
+    "Pantry:Page": "Page"
+  },
+  "culture": "en"
 }

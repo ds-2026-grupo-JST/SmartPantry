@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pantry-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.pantry-grid,
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+
+.pantry-card {
+  min-width: 0;
+  border-radius: 12px;
+}
+
+.consumed {
+  border-left: 4px solid #868e96;
+}
+
+.item-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.item-details dt {
+  font-size: .85rem;
+  font-weight: 500;
+  opacity: .75;
+}
+
+.item-details dd {
+  margin-bottom: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.actions,
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.pagination-controls {
+  justify-content: center;
+}
+
+.state-panel {
+  padding: 3rem 1rem;
+  text-align: center;
+  border: 1px solid #adb5bd55;
+  border-radius: 12px;
+}
+
+.state-panel p {
+  margin-top: 1rem;
+}
+
+.state-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  opacity: .65;
+}
+
+.expiration-note {
+  color: #996515;
+  background: #ffc10722;
+  border-radius: 6px;
+  padding: .5rem;
+}

@@ -21,10 +21,17 @@ public class Pantry : AggregateRoot<Guid>
         Name = Check.NotNullOrWhiteSpace(name?.Trim(), nameof(name), PantryConsts.MaxNameLength);
     }
 
-    public PantryItem AddItem(Guid itemId, Guid productId, DateOnly? expirationDate = null)
+    public PantryItem AddItem(Guid itemId, Guid productId, DateOnly? expirationDate = null,
+        decimal? quantity = null, string? unit = null)
     {
         var item = new PantryItem(itemId, productId, expirationDate);
+        item.ChangeQuantityAndUnit(quantity, unit);
         _items.Add(item);
         return item;
+    }
+
+    public void RemoveItem(Guid itemId)
+    {
+        _items.RemoveAll(item => item.Id == itemId);
     }
 }
