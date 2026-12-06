@@ -187,7 +187,7 @@ yarn build
 yarn test --watch=false
 ```
 
-El proyecto incluye un test mínimo de verificación para comprobar que el entorno de pruebas de Angular funciona correctamente.
+El proyecto incluye un test mínimo de verificación del entorno de Angular y pruebas unitarias del componente Mi despensa.
 
 ## Advertencias de vencimiento (RF-15)
 
@@ -294,12 +294,23 @@ sin asignar valores ficticios (RF-09).
 - **Ítems consumidos:** se conservan como historial, identificados
   mediante un estado diferenciado. Solo se eliminan mediante
   una acción explícita del usuario.
-- **Paginación:** se utiliza ListService de ABP para consultar
-  los resultados paginados y actualizar el listado después
-  de cada operación.
-- **Fechas:** se utiliza UTC como criterio para las comparaciones
-  de vencimiento, evitando diferencias por zona horaria.
-  Las fechas se presentan según el idioma de la aplicación.
+- **Paginación:** se utiliza `ListService` de ABP mediante
+  `ListService.hookToQuery()`, que invoca el método `getList()`
+  del proxy generado `PantryService`. Se solicitan 10 ítems
+  por página. Esta decisión permite centralizar la paginación
+  y actualizar el listado después de las operaciones de edición,
+  consumo y eliminación.
+- **Fechas:** el criterio UTC utilizado en Angular coincide
+  expresamente con el del worker de vencimientos del TP08.
+  El worker obtiene la fecha mediante
+  `DateOnly.FromDateTime(DateTime.UtcNow)` y Angular mediante
+  `new Date().toISOString().slice(0, 10)`.
+  Ambos consideran vencido un ítem cuya fecha es anterior
+  al día actual en UTC y próximo a vencer si vence hoy o
+  dentro de los siguientes tres días, inclusive.
+  Los ítems consumidos o sin fecha no generan advertencias.
+  Las fechas se presentan según el idioma de la aplicación,
+  sin modificar el criterio UTC.
 - **Seguridad:** el servidor requiere autenticación y comprueba
   la propiedad de los ítems mediante ICurrentUser.
   El acceso a un ítem ajeno devuelve HTTP 404.
