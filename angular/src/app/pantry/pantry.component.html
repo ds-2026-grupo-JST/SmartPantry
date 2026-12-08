@@ -1,0 +1,207 @@
+<section class="pantry-page">
+
+  <header class="mb-4">
+    <h1>{{ '::Pantry:Title' | abpLocalization }}</h1>
+    <p class="text-muted">
+      {{ '::Pantry:Subtitle' | abpLocalization }}
+    </p>
+  </header>
+
+  @if (actionError()) {
+    <div class="alert alert-danger" role="alert">
+      {{ '::Pantry:ActionError' | abpLocalization }}
+    </div>
+  }
+
+  @if (editing(); as selected) {
+    <div class="card mb-4">
+      <div class="card-body">
+        <h4>{{ '::Pantry:EditTitle' | abpLocalization }}</h4>
+
+        <p>{{ selected.productName ||
+          ('::Pantry:Missing' | abpLocalization) }}</p>
+
+        <form [formGroup]="form" (ngSubmit)="save()">
+
+          <div class="form-grid">
+            <div>
+              <label for="quantity" class="form-label">
+                {{ '::Pantry:Quantity' | abpLocalization }}
+              </label>
+
+              <input id="quantity" type="number" min="0"
+                step="any" class="form-control"
+                formControlName="quantity">
+
+              @if (form.controls.quantity.touched &&
+                   form.controls.quantity.invalid) {
+                <small class="text-danger">
+                  {{ '::Pantry:InvalidQuantity' | abpLocalization }}
+                </small>
+              }
+            </div>
+
+            <div>
+              <label for="unit" class="form-label">
+                {{ '::Pantry:Unit' | abpLocalization }}
+              </label>
+
+              <input id="unit" class="form-control"
+                formControlName="unit">
+
+              @if (form.controls.unit.touched &&
+                   form.controls.unit.invalid) {
+                <small class="text-danger">
+                  {{ '::Pantry:InvalidUnit' | abpLocalization }}
+                </small>
+              }
+            </div>
+
+            <div>
+              <label for="expirationDate" class="form-label">
+                {{ '::Pantry:ExpirationDate' | abpLocalization }}
+              </label>
+
+              <input id="expirationDate" type="text"
+                class="form-control"
+                formControlName="expirationDate"
+                [placeholder]="'::Pantry:DateFormat' | abpLocalization">
+
+              @if (form.controls.expirationDate.touched &&
+                   form.controls.expirationDate.invalid) {
+                <small class="text-danger">
+                  {{ '::Pantry:InvalidDate' | abpLocalization }}
+                </small>
+              }
+            </div>
+          </div>
+
+          <div class="actions mt-4">
+            <button type="submit" class="btn btn-primary"
+              [disabled]="busy()">
+              {{ '::Pantry:Save' | abpLocalization }}
+            </button>
+
+            <button type="button" class="btn btn-outline-secondary"
+              [disabled]="busy()" (click)="cancelEdit()">
+              {{ '::Pantry:Cancel' | abpLocalization }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (state() === 'loading') {
+    <div class="state-panel" role="status" data-testid="loading">
+      <div class="spinner-border text-primary"></div>
+      <p>{{ '::Pantry:Loading' | abpLocalization }}</p>
+    </div>
+  } @else if (state() === 'error') {
+    <div class="state-panel" role="alert" data-testid="error">
+      <i class="fas fa-exclamation-circle state-icon"></i>
+      <p>{{ '::Pantry:LoadError' | abpLocalization }}</p>
+
+      <button class="btn btn-primary" (click)="refresh()">
+        {{ '::Pantry:Retry' | abpLocalization }}
+      </button>
+    </div>
+  } @else if (items().length === 0) {
+    <div class="state-panel" data-testid="empty">
+      <i class="fas fa-box-open state-icon"></i>
+      <h4>{{ '::Pantry:Empty' | abpLocalization }}</h4>
+      <p>{{ '::Pantry:EmptyDescription' | abpLocalization }}</p>
+    </div>
+  } @else {
+    <div class="pantry-grid" data-testid="results">
+
+      @for (item of items(); track item.id) {
+        <article class="card pantry-card"
+          [class.consumed]="item.status === ItemStatus.Consumed">
+
+          <div class="card-body">
+            <div class="item-header">
+              <h4>{{ item.productName ||
+                ('::Pantry:Missing' | abpLocalization) }}</h4>
+
+              <span class="badge"
+                [class.bg-success]="item.status === ItemStatus.Available"
+                [class.bg-secondary]="item.status !== ItemStatus.Available">
+
+                @if (item.status === ItemStatus.Consumed) {
+                  {{ '::Pantry:Consumed' | abpLocalization }}
+                } @else if (item.status === ItemStatus.Available) {
+                  {{ '::Pantry:Available' | abpLocalization }}
+                } @else {
+                  {{ '::Pantry:Missing' | abpLocalization }}
+                }
+              </span>
+            </div>
+
+            <dl class="item-details">
+              <dt>{{ '::Pantry:Quantity' | abpLocalization }}</dt>
+              <dd>{{ item.quantity ??
+                ('::Pantry:Missing' | abpLocalization) }}</dd>
+
+              <dt>{{ '::Pantry:Unit' | abpLocalization }}</dt>
+              <dd>{{ item.unit ||
+                ('::Pantry:Missing' | abpLocalization) }}</dd>
+
+              <dt>{{ '::Pantry:ExpirationDate' | abpLocalization }}</dt>
+              <dd>{{ item.expirationDate ?
+                formatDate(item.expirationDate) :
+                ('::Pantry:Missing' | abpLocalization) }}</dd>
+            </dl>
+
+            @if (expirationKey(item); as key) {
+              <div class="expiration-note mb-3">
+                <i class="fas fa-clock"></i>
+                {{ key | abpLocalization }}
+              </div>
+            }
+
+            <div class="actions">
+              <button class="btn btn-sm btn-outline-primary"
+                [disabled]="busy()" (click)="edit(item)">
+                <i class="fas fa-pencil-alt"></i>
+                {{ '::Pantry:Edit' | abpLocalization }}
+              </button>
+
+              @if (item.status !== ItemStatus.Consumed) {
+                <button class="btn btn-sm btn-outline-success"
+                  [disabled]="busy()" (click)="consume(item)">
+                  {{ '::Pantry:Consume' | abpLocalization }}
+                </button>
+              }
+
+              <button class="btn btn-sm btn-outline-danger"
+                [disabled]="busy()" (click)="remove(item)">
+                <i class="fas fa-trash"></i>
+                {{ '::Pantry:Delete' | abpLocalization }}
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="pagination-controls mt-4">
+      <button class="btn btn-outline-secondary"
+        [disabled]="list.page === 0 || busy()"
+        (click)="previousPage()">
+        {{ '::Pantry:Previous' | abpLocalization }}
+      </button>
+
+      <span>
+        {{ '::Pantry:Page' | abpLocalization }}
+        {{ list.page + 1 }}
+      </span>
+
+      <button class="btn btn-outline-secondary"
+        [disabled]="(list.page + 1) * list.maxResultCount >= total() || busy()"
+        (click)="nextPage()">
+        {{ '::Pantry:Next' | abpLocalization }}
+      </button>
+    </div>
+  }
+</section>

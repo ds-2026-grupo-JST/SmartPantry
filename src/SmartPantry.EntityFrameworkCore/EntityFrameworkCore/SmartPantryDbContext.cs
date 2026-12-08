@@ -128,6 +128,8 @@ public class SmartPantryDbContext :
 
             b.Property(x => x.ProductId).IsRequired();
             b.Property(x => x.Status).IsRequired();
+            b.Property(x => x.Quantity).HasPrecision(18, 6);
+            b.Property(x => x.Unit).HasMaxLength(PantryConsts.MaxUnitLength);
             b.Property(x => x.ExpirationDate)
                 .HasConversion<DateOnlyDateTimeConverter>()
                 .HasColumnType("date");
